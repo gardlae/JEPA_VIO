@@ -1,0 +1,1741 @@
+{
+ "meta": {
+  "updated": "2026-12-12",
+  "about": "Research landscape for implicit VIO in representation space (RGB + depth + IMU), continuing SkyJEPA and AvoidJEPA. Single source of truth for the reading list, the knowledge graph, weekly updates and daily readings.",
+  "status_legend": {
+   "checked": "Abstract or paper page read on 2026-12-12; summary reflects it.",
+   "listed": "Found in a search on 2026-12-12; title and venue confirmed, abstract not yet read. Read before citing.",
+   "known": "Established paper from prior knowledge; identifiers believed correct, spot-check before citing."
+  },
+  "tier_legend": {
+   "core": "Read first. Directly shapes the method or is the closest prior work.",
+   "key": "Important context or a likely baseline.",
+   "background": "Foundations and wider field; skim or read when needed."
+  },
+  "advisor_order": [
+   "lecun_path",
+   "skyjepa",
+   "leworldmodel",
+   "hjepa",
+   "jepawm_success"
+  ]
+ },
+ "areas": [
+  {
+   "id": "jepa",
+   "name": "JEPA and predictive representation learning",
+   "blurb": "Self-supervised learning that predicts in embedding space instead of pixels. The representation family the project builds on."
+  },
+  {
+   "id": "lwm",
+   "name": "Latent world models and planning",
+   "blurb": "Action-conditioned predictors in latent space, used for planning with CEM/MPPI/gradient MPC."
+  },
+  {
+   "id": "lvio",
+   "name": "Learned VO, VIO and inertial odometry",
+   "blurb": "End-to-end and hybrid networks that estimate ego-motion from camera and IMU. The direct competitor to implicit localization."
+  },
+  {
+   "id": "cvio",
+   "name": "Classical VIO and SLAM",
+   "blurb": "Filter and optimization based state estimation that AvoidJEPA currently depends on. Baselines and ground-truth generators."
+  },
+  {
+   "id": "probe",
+   "name": "Geometry inside learned representations",
+   "blurb": "Probing whether pose, velocity and SE(3) structure are recoverable from frozen embeddings. Core to the hypothesis that metric state survives in noisy latents."
+  },
+  {
+   "id": "cogmap",
+   "name": "Implicit maps and cognitive maps",
+   "blurb": "Maps that emerge inside predictive or recurrent agents, latent SLAM, place-cell style codes."
+  },
+  {
+   "id": "vpr",
+   "name": "Place recognition and relocalization",
+   "blurb": "Retrieval and regression methods for localizing in a known environment. The recall/landmark part of the starting experiment."
+  },
+  {
+   "id": "geo3d",
+   "name": "3D foundation models",
+   "blurb": "Feed-forward geometry networks (DUSt3R, VGGT) that give pose and depth from images; strong pretrained encoders and baselines."
+  },
+  {
+   "id": "fusion",
+   "name": "Multimodal sensor fusion",
+   "blurb": "How to combine RGB, depth and IMU tokens; modality dropout; validity masks; IMU as action vs observation."
+  },
+  {
+   "id": "quad",
+   "name": "Learned quadrotor flight and aerial world models",
+   "blurb": "Agile flight from learned policies and world models; where the system will be deployed."
+  },
+  {
+   "id": "nav",
+   "name": "Goal-image and language navigation",
+   "blurb": "Stages 2 and 3 of the plan: goal-conditioned egocentric navigation and language-conditioned planning."
+  },
+  {
+   "id": "ctrl",
+   "name": "Sampling-based MPC and safety in latent space",
+   "blurb": "MPPI/CEM over learned dynamics, planning costs, and keeping latents on-manifold."
+  },
+  {
+   "id": "sim",
+   "name": "Simulation and tooling",
+   "blurb": "Simulators, datasets and code bases for the first experiments."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "q_aerial",
+   "name": "How can world models help aerial navigation, locally and globally?",
+   "areas": [
+    "quad",
+    "nav",
+    "lwm"
+   ],
+   "note": "Advisor question 1. Local reactive: SkyJEPA, AvoidJEPA, MAD, Flying on Imagination (obstacle avoidance by predicting depth/occupancy). Global: H-JEPA subgoals, NWM and monotone-cost planning for goal images, GLaM memory for exploration, policy-guided planning for instructions.",
+   "source": "advisor"
+  },
+  {
+   "id": "q_latent",
+   "name": "What distribution should the egocentric latent assume, and what should it keep or reject?",
+   "areas": [
+    "jepa",
+    "probe"
+   ],
+   "note": "Advisor question 2. LeJEPA/LeWM argue for an isotropic Gaussian (SIGReg) to maximize information; VICReg for variance/covariance. Keep: ego-motion, geometry, free space (SeeSE3, POKEWORLD: keep what you predict). Reject: texture and lighting nuisances. Watch for action-insensitive encoders (Keeping JEPA WMs Plannable).",
+   "source": "advisor"
+  },
+  {
+   "id": "q_data",
+   "name": "How to collect training data: simulation, real, or pretrained encoders?",
+   "areas": [
+    "sim",
+    "geo3d",
+    "lwm"
+   ],
+   "note": "Advisor question 3. SkyJEPA and MAD train fully in randomized simulation; PLDM shows reward-free offline data suffices; DINO-WM, V-JEPA 2 and AnyLoc show frozen pretrained encoders cut real-data needs. GenesisSim with a simulated RealSense is the planned source.",
+   "source": "advisor"
+  },
+  {
+   "id": "q_loc",
+   "name": "How can localization information be injected into the representation?",
+   "areas": [
+    "probe",
+    "lvio",
+    "vpr",
+    "cogmap",
+    "fusion"
+   ],
+   "note": "Advisor question 4, the most relevant to Gard. Options in the literature: pose/IMU as prediction targets (POKEWORLD), inverse-dynamics losses (H-JEPA, Keeping Plannable), physics probers (SkyJEPA), equivariance to ego-motion (seq-JEPA, SeeSE3), latent landmarks and loop closures (J-LAW, LatentSLAM), and scene-specific heads (ACE, PoseNet).",
+   "source": "advisor"
+  },
+  {
+   "id": "g_decode",
+   "name": "Is metric pose decodable from fused RGB+depth+IMU JEPA latents?",
+   "areas": [
+    "probe",
+    "jepa",
+    "lvio"
+   ],
+   "note": "SkyJEPA's prober recovers dynamics state; SeeSE3 and the POKEWORLD study show targets and horizons decide what is decodable. Nobody has reported position/orientation drift of a JEPA prober against learned VIO on the same flights."
+  },
+  {
+   "id": "g_recall",
+   "name": "Landmark recall for relocalization inside a world model",
+   "areas": [
+    "vpr",
+    "cogmap",
+    "lwm"
+   ],
+   "note": "J-LAW couples latent landmarks with metric poses in a factor graph but leaves metric localization and closed-loop planning as future work. Retrieval methods (MegaLoc, AnyLoc) are not predictive. This is the gap named in the Dec 11 plan."
+  },
+  {
+   "id": "g_imu",
+   "name": "IMU as action, observation, or prediction target",
+   "areas": [
+    "fusion",
+    "lvio",
+    "lwm"
+   ],
+   "note": "Learned VIO treats IMU as an observation; JEPA world models condition on actions. The POKEWORLD result suggests a modality becomes decodable only when it is also a prediction target, which argues for predicting IMU too."
+  },
+  {
+   "id": "g_cost",
+   "name": "Planning cost: prober metric state vs latent distance",
+   "areas": [
+    "ctrl",
+    "lwm",
+    "nav"
+   ],
+   "note": "Noisy latents make latent-distance costs non-monotone (Chahe et al. 2026). SkyJEPA plans on probed physical state. The project's choice of a metric-space planner fits this evidence."
+  },
+  {
+   "id": "g_blur",
+   "name": "Robustness of learned features under agile motion",
+   "areas": [
+    "lvio",
+    "quad"
+   ],
+   "note": "The plan hypothesises learned features beat handcrafted ones under motion blur at speed. Few learned VIO papers test aggressive quadrotor flight; Cioffi et al. and AirIO are the closest evidence."
+  }
+ ],
+ "papers": [
+  {
+   "id": "skyjepa",
+   "t": "SkyJEPA: Learning Long-Horizon World Models for Zero-Shot Sim-to-Real Control of Quadrotors",
+   "a": "Rao, Zhang, Balestriero, LeCun, Loianno",
+   "y": 2026,
+   "v": "arXiv 2606.23444",
+   "u": "https://arxiv.org/abs/2606.23444",
+   "ar": [
+    "quad",
+    "lwm",
+    "jepa",
+    "probe"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Advisor's #2 and the project's parent. The project's parent. JEPA latent dynamics for quadrotors, a physics-inspired prober from frozen latents to physical state, sampling-based control on embedded hardware, zero-shot sim-to-real. Code: github.com/arplaboratory/SkyJEPA. Depends on external state estimates, which this project aims to remove.",
+   "rel": [
+    [
+     "vjepa2",
+     "builds on"
+    ],
+    [
+     "lejepa",
+     "builds on"
+    ],
+    [
+     "mppi",
+     "uses"
+    ]
+   ]
+  },
+  {
+   "id": "avoidjepa",
+   "t": "AvoidJEPA (lab work in progress)",
+   "a": "Lab-internal",
+   "y": 2026,
+   "v": "not public",
+   "u": "",
+   "ar": [
+    "quad",
+    "lwm"
+   ],
+   "tier": "core",
+   "st": "known",
+   "why": "Obstacle avoidance via future depth prediction on top of SkyJEPA. No public paper found on 2026-12-12; still relies on classical state estimation, which stage 1 of this project removes. Add the paper or repo link here once available.",
+   "rel": [
+    [
+     "skyjepa",
+     "extends"
+    ]
+   ]
+  },
+  {
+   "id": "lecun_path",
+   "t": "A Path Towards Autonomous Machine Intelligence",
+   "a": "LeCun",
+   "y": 2022,
+   "v": "OpenReview position paper",
+   "u": "https://openreview.net/forum?id=BZ5a1r-kVsf",
+   "ar": [
+    "jepa"
+   ],
+   "tier": "core",
+   "st": "known",
+   "why": "Advisor's #1. Defines JEPA, energy-based world models, and the hierarchical world model + cost + planner architecture this project instantiates. Read for the 'what should the latent keep or reject' framing."
+  },
+  {
+   "id": "vicreg",
+   "t": "VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning",
+   "a": "Bardes, Ponce, LeCun",
+   "y": 2022,
+   "v": "ICLR 2022",
+   "u": "https://arxiv.org/abs/2105.04906",
+   "ar": [
+    "jepa"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "The anti-collapse regularizer used in many JEPA world models (the covariance term mentioned in EECS 216)."
+  },
+  {
+   "id": "ijepa",
+   "t": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)",
+   "a": "Assran et al.",
+   "y": 2023,
+   "v": "CVPR 2023",
+   "u": "https://arxiv.org/abs/2301.08243",
+   "ar": [
+    "jepa"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "First image JEPA; masking-in-latent-space recipe."
+  },
+  {
+   "id": "mcjepa",
+   "t": "MC-JEPA: A Joint-Embedding Predictive Architecture for Self-Supervised Learning of Motion and Content Features",
+   "a": "Bardes, Ponce, LeCun",
+   "y": 2023,
+   "v": "arXiv 2307.12698",
+   "u": "https://arxiv.org/abs/2307.12698",
+   "ar": [
+    "jepa",
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Joint optical-flow and content learning in one JEPA encoder. Closest JEPA ancestor to an ego-motion-aware visual encoder.",
+   "rel": [
+    [
+     "vicreg",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "vjepa",
+   "t": "Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)",
+   "a": "Bardes et al.",
+   "y": 2024,
+   "v": "TMLR 2024",
+   "u": "https://arxiv.org/abs/2404.08471",
+   "ar": [
+    "jepa"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Video JEPA; temporal prediction in latent space.",
+   "rel": [
+    [
+     "ijepa",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "vjepa2",
+   "t": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+   "a": "Assran et al.",
+   "y": 2025,
+   "v": "arXiv 2506.09985",
+   "u": "https://arxiv.org/abs/2506.09985",
+   "ar": [
+    "jepa",
+    "lwm"
+   ],
+   "tier": "core",
+   "st": "listed",
+   "why": "Scaled video JEPA plus an action-conditioned post-trained predictor (V-JEPA 2-AC) used for zero-shot robot planning with CEM. Reference recipe for the predictor.",
+   "rel": [
+    [
+     "vjepa",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "vjepa21",
+   "t": "V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning",
+   "a": "Mur-Labadia et al.",
+   "y": 2026,
+   "v": "arXiv 2603.14482",
+   "u": "https://arxiv.org/abs/2603.14482",
+   "ar": [
+    "jepa",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Dense (patch-level) features matter for geometry; candidate frozen RGB encoder.",
+   "rel": [
+    [
+     "vjepa2",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "lejepa",
+   "t": "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics",
+   "a": "Balestriero, LeCun",
+   "y": 2025,
+   "v": "arXiv 2511.08544",
+   "u": "https://arxiv.org/abs/2511.08544",
+   "ar": [
+    "jepa"
+   ],
+   "tier": "core",
+   "st": "listed",
+   "why": "Isotropic-Gaussian embedding regularizer (SIGReg) that removes stop-grad/EMA heuristics. Co-author overlap with SkyJEPA; likely the training objective to start from.",
+   "rel": [
+    [
+     "vicreg",
+     "replaces"
+    ]
+   ]
+  },
+  {
+   "id": "leworldmodel",
+   "t": "LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels",
+   "a": "Maes, Le Lidec, Scieur, LeCun, Balestriero",
+   "y": 2026,
+   "v": "NeurIPS 2026, arXiv 2603.19312",
+   "u": "https://arxiv.org/abs/2603.19312",
+   "ar": [
+    "jepa",
+    "lwm"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Advisor's #3. End-to-end JEPA from pixels with only a next-embedding MSE loss and SIGReg (pushes latents toward an isotropic Gaussian; no EMA or stop-grad). ~15M params (ViT-Tiny encoder, AdaLN action-conditioned predictor), one GPU, CEM planning ~48x faster than DINO-WM. Directly answers the advisor's question on what distribution the latent should assume. The encoder J-LAW freezes.",
+   "rel": [
+    [
+     "lejepa",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "hjepa",
+   "t": "H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning",
+   "a": "Zhang, Terver, Rabbat, LeCun, Balestriero",
+   "y": 2026,
+   "v": "arXiv 2610.06805",
+   "u": "https://arxiv.org/abs/2610.06805",
+   "ar": [
+    "lwm",
+    "nav",
+    "jepa"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Advisor's #4. A stack of action-conditioned JEPAs trained end-to-end, each level predicting further ahead at a coarser time stride; higher-level predictions become subgoals for the level below. Beats flat LeWM at lower planning compute (Visual AntMaze 18% to 73% with three levels); adds an inverse-dynamics loss. Template for combining local reactive and global navigation.",
+   "rel": [
+    [
+     "leworldmodel",
+     "builds on"
+    ],
+    [
+     "hier_lwm",
+     "compares to"
+    ],
+    [
+     "skyjepa",
+     "same group"
+    ]
+   ]
+  },
+  {
+   "id": "seqjepa",
+   "t": "seq-JEPA: Autoregressive Predictive Learning of Invariant-Equivariant World Models",
+   "a": "see paper",
+   "y": 2025,
+   "v": "arXiv 2505.03176",
+   "u": "https://arxiv.org/abs/2505.03176",
+   "ar": [
+    "jepa",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Learns representations that are equivariant to actions (e.g. viewpoint changes) and invariant otherwise. Equivariance to ego-motion is what makes pose decodable."
+  },
+  {
+   "id": "jepa_theory",
+   "t": "A Generalization Theory for JEPA-Based World Models",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2606.27014",
+   "u": "https://arxiv.org/abs/2606.27014",
+   "ar": [
+    "jepa",
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Theory of when JEPA world models generalize; useful framing for the paper's analysis section."
+  },
+  {
+   "id": "planet",
+   "t": "Learning Latent Dynamics for Planning from Pixels (PlaNet)",
+   "a": "Hafner et al.",
+   "y": 2019,
+   "v": "ICML 2019",
+   "u": "https://arxiv.org/abs/1811.04551",
+   "ar": [
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "RSSM latent dynamics with CEM planning; the template for latent MPC."
+  },
+  {
+   "id": "dreamerv3",
+   "t": "Mastering Diverse Domains through World Models (DreamerV3)",
+   "a": "Hafner et al.",
+   "y": 2023,
+   "v": "arXiv 2301.04104 (Nature 2025)",
+   "u": "https://arxiv.org/abs/2301.04104",
+   "ar": [
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Reconstruction-based RSSM world model with actor-critic in imagination. The non-JEPA reference that most aerial world-model papers build on.",
+   "rel": [
+    [
+     "planet",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "tdmpc2",
+   "t": "TD-MPC2: Scalable, Robust World Models for Continuous Control",
+   "a": "Hansen, Su, Wang",
+   "y": 2024,
+   "v": "ICLR 2024",
+   "u": "https://arxiv.org/abs/2310.16828",
+   "ar": [
+    "lwm",
+    "ctrl"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Decoder-free latent world model with MPPI planning and a learned value. Closest RL-flavoured cousin of a JEPA + MPPI stack."
+  },
+  {
+   "id": "dinowm",
+   "t": "DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning",
+   "a": "Zhou, Pan, LeCun, Pinto",
+   "y": 2025,
+   "v": "ICML 2025",
+   "u": "https://arxiv.org/abs/2411.04983",
+   "ar": [
+    "lwm",
+    "nav"
+   ],
+   "tier": "core",
+   "st": "listed",
+   "why": "Frozen DINOv2 patch features + ViT predictor + CEM planning. The standard baseline for JEPA-style world models; also the frozen-encoder option for this project.",
+   "rel": [
+    [
+     "dinov2",
+     "uses"
+    ]
+   ]
+  },
+  {
+   "id": "pldm",
+   "t": "Learning from Reward-Free Offline Data: A Case for Planning with Latent Dynamics Models (PLDM)",
+   "a": "Sobal, Zhang, Ji, Cho, LeCun et al.",
+   "y": 2025,
+   "v": "NeurIPS 2025, arXiv 2502.14819",
+   "u": "https://arxiv.org/abs/2502.14819",
+   "ar": [
+    "lwm",
+    "nav"
+   ],
+   "tier": "core",
+   "st": "listed",
+   "why": "JEPA latent dynamics trained on reward-free offline navigation data generalizes better than offline RL. Shares SkyJEPA's second author; the closest methodological template for offline-collected GenesisSim trajectories.",
+   "rel": [
+    [
+     "vicreg",
+     "uses"
+    ]
+   ]
+  },
+  {
+   "id": "jepawm_success",
+   "t": "What Drives Success in Physical Planning with Joint-Embedding Predictive World Models?",
+   "a": "Terver, Yang, Ponce, Bardes, LeCun",
+   "y": 2025,
+   "v": "arXiv 2512.24497",
+   "u": "https://arxiv.org/abs/2512.24497",
+   "ar": [
+    "lwm",
+    "ctrl"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Advisor's #5. Systematic ablation of JEPA-WM design choices (architecture, objective, planner) on navigation and manipulation; beats DINO-WM and V-JEPA-2-AC. Use as the design checklist. Code, data and checkpoints released.",
+   "rel": [
+    [
+     "dinowm",
+     "compares to"
+    ],
+    [
+     "vjepa2",
+     "compares to"
+    ]
+   ]
+  },
+  {
+   "id": "keep_plannable",
+   "t": "Keeping JEPA World Models Plannable When Little of the Frame Moves",
+   "a": "Strohm, Wagner, Schwab, Huber",
+   "y": 2026,
+   "v": "arXiv 2610.03137",
+   "u": "https://arxiv.org/abs/2610.03137",
+   "ar": [
+    "lwm",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "checked",
+   "why": "LeWM's encoder becomes action-insensitive when little of the frame responds to actions; probes cannot decode positions. One inverse-dynamics auxiliary loss fixes it. Directly relevant to making pose decodable from ego-motion.",
+   "rel": [
+    [
+     "leworldmodel",
+     "extends"
+    ]
+   ]
+  },
+  {
+   "id": "pc_jepa",
+   "t": "Does Latent Planning Survive Point Clouds? Action-Conditioned JEPA World Models for Geometric Observations and Goals",
+   "a": "Oberweger, Schwingshackl, Murschitz",
+   "y": 2026,
+   "v": "arXiv 2608.29434",
+   "u": "https://arxiv.org/abs/2608.29434",
+   "ar": [
+    "lwm",
+    "fusion"
+   ],
+   "tier": "key",
+   "st": "checked",
+   "why": "JEPA world models on point clouds roughly match image models; adds a target-to-latent module so goals can be given as 3D poses. Relevant for the depth branch and for metric goals.",
+   "rel": [
+    [
+     "dinowm",
+     "compares to"
+    ]
+   ]
+  },
+  {
+   "id": "hier_lwm",
+   "t": "Hierarchical Planning with Latent World Models",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2604.03208",
+   "u": "https://arxiv.org/abs/2604.03208",
+   "ar": [
+    "lwm",
+    "nav"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Hierarchical world model (HWM) baseline used by H-JEPA; relevant to stage 3."
+  },
+  {
+   "id": "actworld",
+   "t": "ActWorld-JEPA: Action-Conditioned JEPA World Models Meet Latent Planning for End-to-End Autonomous Driving",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2611.16579",
+   "u": "https://arxiv.org/abs/2611.16579",
+   "ar": [
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "JEPA world model + latent planning at driving scale (NAVSIM, nuScenes)."
+  },
+  {
+   "id": "nwm",
+   "t": "Navigation World Models",
+   "a": "Bar, Zhou, Tran, Darrell, LeCun",
+   "y": 2025,
+   "v": "CVPR 2025",
+   "u": "https://arxiv.org/abs/2412.03572",
+   "ar": [
+    "lwm",
+    "nav"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Diffusion video world model conditioned on navigation actions, used for MPC and trajectory ranking. Pixel-space counterpoint to JEPA."
+  },
+  {
+   "id": "monotone",
+   "t": "Latent World Models with Monotone Planning Costs for Image-Goal Navigation",
+   "a": "Chahe, Cai, Zhou",
+   "y": 2026,
+   "v": "arXiv 2608.09073",
+   "u": "https://arxiv.org/abs/2608.09073",
+   "ar": [
+    "lwm",
+    "nav",
+    "ctrl"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Shows latent cosine costs can be mis-ordered and mislead CEM; adds a monotone cost-ranking loss. Beats NWM and DINO-WM. Evidence for the 'noisy latent is a bad cost' observation from the Dec 11 plan.",
+   "rel": [
+    [
+     "dinowm",
+     "compares to"
+    ],
+    [
+     "nwm",
+     "compares to"
+    ]
+   ]
+  },
+  {
+   "id": "policy_guided",
+   "t": "Policy-Guided World Model Planning for Language-Conditioned Visual Navigation",
+   "a": "Chahe et al.",
+   "y": 2026,
+   "v": "CVPR 2026 Workshops, arXiv 2603.25981",
+   "u": "https://arxiv.org/abs/2603.25981",
+   "ar": [
+    "nav",
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Language-conditioned planning with a world model; stage 3 reference."
+  },
+  {
+   "id": "glam",
+   "t": "GLaM: Training a Latent World Model over Global Spatiotemporal Memory for Active Exploration and Navigation",
+   "a": "Ieong et al.",
+   "y": 2026,
+   "v": "arXiv 2609.14561",
+   "u": "https://arxiv.org/abs/2609.14561",
+   "ar": [
+    "lwm",
+    "cogmap",
+    "nav"
+   ],
+   "tier": "key",
+   "st": "checked",
+   "why": "Latent world model over map tokens (global memory) for ObjectNav. Example of a world model with an explicit memory, but it is given the robot pose."
+  },
+  {
+   "id": "mppi",
+   "t": "Information Theoretic MPC for Model-Based Reinforcement Learning (MPPI)",
+   "a": "Williams et al.",
+   "y": 2017,
+   "v": "ICRA 2017",
+   "u": "https://ieeexplore.ieee.org/document/7989202",
+   "ar": [
+    "ctrl"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "The MPPI algorithm used for planning over learned dynamics."
+  },
+  {
+   "id": "latent_safety",
+   "t": "Generalizing Safety Beyond Collision-Avoidance via Latent-Space Reachability Analysis",
+   "a": "Nakamura, Peters, Bajcsy et al.",
+   "y": 2025,
+   "v": "RSS 2025",
+   "u": "https://arxiv.org/abs/2502.00935",
+   "ar": [
+    "ctrl"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Safety filters in a world model's latent space (Bajcsy group, mentioned in EECS 216)."
+  },
+  {
+   "id": "deepvo",
+   "t": "DeepVO: Towards End-to-End Visual Odometry with Deep Recurrent CNNs",
+   "a": "Wang, Clark, Wen, Trigoni",
+   "y": 2017,
+   "v": "ICRA 2017",
+   "u": "https://arxiv.org/abs/1709.08429",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "First widely used end-to-end VO; CNN + LSTM regressing pose."
+  },
+  {
+   "id": "vinet",
+   "t": "VINet: Visual-Inertial Odometry as a Sequence-to-Sequence Learning Problem",
+   "a": "Clark et al.",
+   "y": 2017,
+   "v": "AAAI 2017",
+   "u": "https://arxiv.org/abs/1701.08376",
+   "ar": [
+    "lvio",
+    "fusion"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "First end-to-end learned VIO: CNN visual features + LSTM IMU features fused in a recurrent core. The architectural ancestor of 'encoder per modality + fuser'."
+  },
+  {
+   "id": "deepvio",
+   "t": "DeepVIO: Self-supervised Deep Learning of Monocular Visual Inertial Odometry using 3D Geometric Constraints",
+   "a": "Han et al.",
+   "y": 2019,
+   "v": "IROS 2019",
+   "u": "https://arxiv.org/abs/1906.11435",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "core",
+   "st": "known",
+   "why": "Named in the Dec 11 plan as the related prior work. Self-supervised learned VIO from stereo geometric constraints; fuses optical-flow and IMU features.",
+   "rel": [
+    [
+     "vinet",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "selective_fusion",
+   "t": "Selective Sensor Fusion for Neural Visual-Inertial Odometry",
+   "a": "Chen et al.",
+   "y": 2019,
+   "v": "CVPR 2019",
+   "u": "https://arxiv.org/abs/1903.01534",
+   "ar": [
+    "lvio",
+    "fusion"
+   ],
+   "tier": "core",
+   "st": "known",
+   "why": "Soft/hard attention masks decide how much to trust each modality per step; robust to blur, occlusion and IMU degradation. The cleanest template for a learned fuser.",
+   "rel": [
+    [
+     "vinet",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "tlio",
+   "t": "TLIO: Tight Learned Inertial Odometry",
+   "a": "Liu et al.",
+   "y": 2020,
+   "v": "RA-L 2020",
+   "u": "https://arxiv.org/abs/2007.01867",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Network regresses displacement + uncertainty from IMU windows, fused in an EKF. Hybrid learned/classical pattern."
+  },
+  {
+   "id": "io_racing",
+   "t": "Learned Inertial Odometry for Autonomous Drone Racing",
+   "a": "Cioffi, Bauersfeld, Kaufmann, Scaramuzza",
+   "y": 2023,
+   "v": "RA-L 2023",
+   "u": "https://arxiv.org/abs/2210.15287",
+   "ar": [
+    "lvio",
+    "quad"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Learned IO with thrust inputs for aggressive quadrotor flight. Shows using commands (actions) as inputs helps, which matters for an action-conditioned predictor.",
+   "rel": [
+    [
+     "tlio",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "airimu",
+   "t": "AirIMU: Learning Uncertainty Propagation for Inertial Odometry",
+   "a": "Qiu et al.",
+   "y": 2023,
+   "v": "arXiv 2310.04874",
+   "u": "https://arxiv.org/abs/2310.04874",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Learned IMU error correction with uncertainty, plug-in to classical pipelines."
+  },
+  {
+   "id": "airio",
+   "t": "AirIO: Learning Inertial Odometry with Enhanced IMU Feature Observability",
+   "a": "Qiu et al.",
+   "y": 2025,
+   "v": "arXiv 2501.15659",
+   "u": "https://arxiv.org/abs/2501.15659",
+   "ar": [
+    "lvio",
+    "quad"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Learned inertial odometry for drones; argues body-frame IMU representation improves observability. Directly informs how to encode IMU tokens.",
+   "rel": [
+    [
+     "airimu",
+     "extends"
+    ]
+   ]
+  },
+  {
+   "id": "droid",
+   "t": "DROID-SLAM: Deep Visual SLAM for Monocular, Stereo, and RGB-D Cameras",
+   "a": "Teed, Deng",
+   "y": 2021,
+   "v": "NeurIPS 2021",
+   "u": "https://arxiv.org/abs/2108.10869",
+   "ar": [
+    "lvio",
+    "cvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Learned features + differentiable bundle adjustment; strong RGB-D baseline."
+  },
+  {
+   "id": "dpvo",
+   "t": "Deep Patch Visual Odometry (DPVO)",
+   "a": "Teed, Lipson, Deng",
+   "y": 2023,
+   "v": "NeurIPS 2023",
+   "u": "https://arxiv.org/abs/2208.04726",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Fast sparse-patch learned VO; a realistic learned-VO baseline on embedded hardware.",
+   "rel": [
+    [
+     "droid",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "dbvio",
+   "t": "DB-VIO: Dual-Branch Visual Inertial Odometry with Enhanced Visual-Inertial Representation",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2607.22123",
+   "u": "https://arxiv.org/abs/2607.22123",
+   "ar": [
+    "lvio",
+    "fusion"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Recent learned VIO focused on the joint visual-inertial representation."
+  },
+  {
+   "id": "mdevio",
+   "t": "MDE-VIO: Enhancing Visual-Inertial Odometry Using Learned Depth Priors",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2602.11323",
+   "u": "https://arxiv.org/abs/2602.11323",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Depth priors in VIO; relevant to how much the depth channel helps."
+  },
+  {
+   "id": "onevio",
+   "t": "One-VIO: Intrinsics and Extrinsics Calibration-Free Learned Visual-Inertial Odometry for Any Lens",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2612.12068",
+   "u": "https://arxiv.org/abs/2612.12068",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Posted this month. Calibration-free learned VIO; strongest current learned-VIO baseline candidate. Read for the weekly update."
+  },
+  {
+   "id": "tleio",
+   "t": "Tight Learned Event-Inertial Odometry (TLEIO)",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2610.33356",
+   "u": "https://arxiv.org/abs/2610.33356",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Transformer for event + IMU odometry; transformer fusion design reference."
+  },
+  {
+   "id": "awesome_lvio",
+   "t": "Awesome Learning-based VO/VIO (survey list)",
+   "a": "Kwan Wai Pang",
+   "y": 2026,
+   "v": "GitHub list",
+   "u": "https://github.com/KwanWaiPang/Awesome-Learning-based-VO-VIO",
+   "ar": [
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Maintained list of learned odometry papers; use to fill gaps in this area."
+  },
+  {
+   "id": "msckf",
+   "t": "A Multi-State Constraint Kalman Filter for Vision-aided Inertial Navigation (MSCKF)",
+   "a": "Mourikis, Roumeliotis",
+   "y": 2007,
+   "v": "ICRA 2007",
+   "u": "https://ieeexplore.ieee.org/document/4209642",
+   "ar": [
+    "cvio"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Canonical filter-based VIO."
+  },
+  {
+   "id": "preint",
+   "t": "On-Manifold Preintegration for Real-Time Visual-Inertial Odometry",
+   "a": "Forster, Carlone, Dellaert, Scaramuzza",
+   "y": 2017,
+   "v": "T-RO 2017",
+   "u": "https://arxiv.org/abs/1512.02363",
+   "ar": [
+    "cvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "IMU preintegration: the right way to summarize IMU between frames. Good inductive bias for an IMU encoder."
+  },
+  {
+   "id": "vinsmono",
+   "t": "VINS-Mono: A Robust and Versatile Monocular Visual-Inertial State Estimator",
+   "a": "Qin, Li, Shen",
+   "y": 2018,
+   "v": "T-RO 2018",
+   "u": "https://arxiv.org/abs/1708.03852",
+   "ar": [
+    "cvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Standard optimization-based VIO baseline on drones.",
+   "rel": [
+    [
+     "preint",
+     "uses"
+    ]
+   ]
+  },
+  {
+   "id": "orbslam3",
+   "t": "ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM",
+   "a": "Campos et al.",
+   "y": 2021,
+   "v": "T-RO 2021",
+   "u": "https://arxiv.org/abs/2007.11898",
+   "ar": [
+    "cvio",
+    "vpr"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Classical VI-SLAM with relocalization and multi-map; the baseline for 'localize in a known map'."
+  },
+  {
+   "id": "seese3",
+   "t": "SeeSE3: Emergence of 3D Space in Vision Features",
+   "a": "Chen, Ebrahimi, Kitashov, Yang, Guibas, Pătrăucean, Ovsjanikov",
+   "y": 2026,
+   "v": "arXiv 2607.14228",
+   "u": "https://arxiv.org/abs/2607.14228",
+   "ar": [
+    "probe",
+    "jepa"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Self-supervised vision models have latent subspaces where feature differences track relative camera motion (SE(3)) via a light adapter. Strongest evidence for the project's hypothesis; its probes are a ready evaluation protocol."
+  },
+  {
+   "id": "pokeworld",
+   "t": "What Can Latent World Models Know? Physical Information in Multimodal Predictive Representations",
+   "a": "Tan et al.",
+   "y": 2026,
+   "v": "arXiv 2607.27017",
+   "u": "https://arxiv.org/abs/2607.27017",
+   "ar": [
+    "probe",
+    "fusion",
+    "lwm"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Action-conditioned multimodal JEPAs: a quantity becomes linearly decodable when its modality is a prediction target, not merely an input; longer horizons improve position and velocity readout. Direct design guidance for the fuser and for whether to predict IMU."
+  },
+  {
+   "id": "lapose",
+   "t": "LA-Pose: Latent Action Pretraining Meets Pose Estimation",
+   "a": "Wang et al.",
+   "y": 2026,
+   "v": "CVPR 2026",
+   "u": "https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_LA-Pose_Latent_Action_Pretraining_Meets_Pose_Estimation_CVPR_2026_paper.pdf",
+   "ar": [
+    "probe",
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Latent-action pretraining transferred to camera pose estimation: evidence that action/motion latents carry pose."
+  },
+  {
+   "id": "camctrl_wm",
+   "t": "Self-Supervised Camera-Controllable World Models with Latent Transform Attention",
+   "a": "see paper",
+   "y": 2026,
+   "v": "arXiv 2612.15909",
+   "u": "https://arxiv.org/abs/2612.15909",
+   "ar": [
+    "probe",
+    "lwm"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Posted this month. Camera motion as a latent transform inside a world model, learned without pose labels."
+  },
+  {
+   "id": "banino",
+   "t": "Vector-based Navigation using Grid-like Representations in Artificial Agents",
+   "a": "Banino et al.",
+   "y": 2018,
+   "v": "Nature 2018",
+   "u": "https://www.nature.com/articles/s41586-018-0102-6",
+   "ar": [
+    "cogmap"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Grid-cell-like codes emerge from path integration of velocity. Biological analogue of implicit VIO."
+  },
+  {
+   "id": "cscg",
+   "t": "Clone-Structured Graph Representations Enable Flexible Learning and Vicarious Evaluation of Cognitive Maps",
+   "a": "George et al.",
+   "y": 2021,
+   "v": "Nature Communications 2021",
+   "u": "https://www.nature.com/articles/s41467-021-22559-5",
+   "ar": [
+    "cogmap"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Sequence-learned latent graphs that localize by disambiguating aliased observations."
+  },
+  {
+   "id": "latentslam",
+   "t": "LatentSLAM: Unsupervised Multi-Sensor Representation Learning for Localization and Mapping",
+   "a": "Çatal, Jansen, Verbelen, Dhoedt, Dambre",
+   "y": 2021,
+   "v": "ICRA 2021",
+   "u": "https://scholar.google.com/scholar?q=LatentSLAM+Unsupervised+Multi-Sensor+Representation+Learning+for+Localization+and+Mapping",
+   "ar": [
+    "cogmap",
+    "fusion"
+   ],
+   "tier": "core",
+   "st": "known",
+   "why": "Generative latent state from camera, lidar and radar used as nodes in a topological map for localization. The closest older precedent to 'fused latent as state estimator'."
+  },
+  {
+   "id": "wijmans",
+   "t": "Emergence of Maps in the Memories of Blind Navigation Agents",
+   "a": "Wijmans et al.",
+   "y": 2023,
+   "v": "ICLR 2023",
+   "u": "https://arxiv.org/abs/2301.13261",
+   "ar": [
+    "cogmap",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Agents with only egomotion inputs build decodable maps in LSTM memory. Probing methodology for implicit localization."
+  },
+  {
+   "id": "gornet",
+   "t": "Automated Construction of Cognitive Maps with Visual Predictive Coding",
+   "a": "Gornet, Thomson",
+   "y": 2024,
+   "v": "Nature Machine Intelligence 2024",
+   "u": "https://arxiv.org/abs/2308.10913",
+   "ar": [
+    "cogmap",
+    "probe",
+    "jepa"
+   ],
+   "tier": "core",
+   "st": "listed",
+   "why": "A next-frame predictive model in Minecraft builds latent codes from which position is decodable, without pose labels. The most direct evidence that prediction alone yields localization."
+  },
+  {
+   "id": "shared_spatial",
+   "t": "Shared Spatial Memory Through Predictive Coding",
+   "a": "see paper",
+   "y": 2025,
+   "v": "arXiv 2511.04235",
+   "u": "https://arxiv.org/abs/2511.04235",
+   "ar": [
+    "cogmap"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Predictive coding spatial memory shared across agents; ties to the multi-agent direction from EECS 216.",
+   "rel": [
+    [
+     "gornet",
+     "extends"
+    ]
+   ]
+  },
+  {
+   "id": "jlaw",
+   "t": "J-LAW: Joint Localization and Action-Conditioned World Modeling via Coupled Latent Factor Graphs",
+   "a": "Cao, Chen",
+   "y": 2026,
+   "v": "arXiv 2606.28712",
+   "u": "https://arxiv.org/abs/2606.28712",
+   "ar": [
+    "cogmap",
+    "lwm",
+    "vpr",
+    "cvio"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Closest prior work to the starting experiment: metric poses, JEPA latents (frozen LeWM) and persistent latent landmarks in one factor graph with latent loop closures. Leaves full metric localization gains and closed-loop planning as future work, which is the project's opening.",
+   "rel": [
+    [
+     "leworldmodel",
+     "uses"
+    ],
+    [
+     "latentslam",
+     "builds on"
+    ],
+    [
+     "gornet",
+     "cites"
+    ],
+    [
+     "skyjepa",
+     "cites"
+    ]
+   ]
+  },
+  {
+   "id": "netvlad",
+   "t": "NetVLAD: CNN Architecture for Weakly Supervised Place Recognition",
+   "a": "Arandjelović et al.",
+   "y": 2016,
+   "v": "CVPR 2016",
+   "u": "https://arxiv.org/abs/1511.07247",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "The aggregation layer behind most learned place recognition."
+  },
+  {
+   "id": "anyloc",
+   "t": "AnyLoc: Towards Universal Visual Place Recognition",
+   "a": "Keetha et al.",
+   "y": 2023,
+   "v": "RA-L 2023",
+   "u": "https://arxiv.org/abs/2308.00688",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Training-free VPR from DINOv2 features + VLAD. Shows foundation features already support recall-based localization.",
+   "rel": [
+    [
+     "dinov2",
+     "uses"
+    ],
+    [
+     "netvlad",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "salad",
+   "t": "Optimal Transport Aggregation for Visual Place Recognition (SALAD)",
+   "a": "Izquierdo, Civera",
+   "y": 2024,
+   "v": "CVPR 2024",
+   "u": "https://arxiv.org/abs/2311.15937",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Fine-tuned DINOv2 with optimal-transport aggregation; strong VPR baseline."
+  },
+  {
+   "id": "megaloc",
+   "t": "MegaLoc: One Retrieval to Place Them All",
+   "a": "Berton, Masone",
+   "y": 2025,
+   "v": "arXiv 2502.17237",
+   "u": "https://arxiv.org/abs/2502.17237",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "Current general-purpose retrieval model for VPR and visual localization; off-the-shelf recall baseline.",
+   "rel": [
+    [
+     "salad",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "posenet",
+   "t": "PoseNet: A Convolutional Network for Real-Time 6-DOF Camera Relocalization",
+   "a": "Kendall, Grimes, Cipolla",
+   "y": 2015,
+   "v": "ICCV 2015",
+   "u": "https://arxiv.org/abs/1505.07427",
+   "ar": [
+    "vpr",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Absolute pose regression: a network memorizes a known scene and regresses pose. The simplest form of 'localization in representation'; its failure modes (it behaves like retrieval) are a cautionary baseline."
+  },
+  {
+   "id": "mapnet",
+   "t": "Geometry-Aware Learning of Maps for Camera Localization (MapNet)",
+   "a": "Brahmbhatt et al.",
+   "y": 2018,
+   "v": "CVPR 2018",
+   "u": "https://arxiv.org/abs/1712.03342",
+   "ar": [
+    "vpr",
+    "lvio"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Pose regression with relative-motion (VO) constraints and unlabeled sequences; adds odometry to a learned map.",
+   "rel": [
+    [
+     "posenet",
+     "extends"
+    ]
+   ]
+  },
+  {
+   "id": "dsacstar",
+   "t": "Visual Camera Re-Localization from RGB and RGB-D Images Using DSAC",
+   "a": "Brachmann, Rother",
+   "y": 2021,
+   "v": "T-PAMI 2021",
+   "u": "https://arxiv.org/abs/2002.12324",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Scene coordinate regression with RGB-D support; accurate known-scene relocalization."
+  },
+  {
+   "id": "ace",
+   "t": "Accelerated Coordinate Encoding: Learning to Relocalize in Minutes using RGB and Poses (ACE)",
+   "a": "Brachmann et al.",
+   "y": 2023,
+   "v": "CVPR 2023",
+   "u": "https://arxiv.org/abs/2305.14059",
+   "ar": [
+    "vpr"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Scene-specific head on a frozen backbone learns a map in minutes. Closest analogue of 'a small head on frozen JEPA features memorizes a known environment'.",
+   "rel": [
+    [
+     "dsacstar",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "reloc3r",
+   "t": "Reloc3r: Large-Scale Training of Relative Camera Pose Regression for Generalizable, Fast, and Accurate Visual Localization",
+   "a": "Dong et al.",
+   "y": 2025,
+   "v": "CVPR 2025",
+   "u": "https://arxiv.org/abs/2412.08376",
+   "ar": [
+    "vpr",
+    "geo3d"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Relative pose regression against retrieved database images; generalizes to unseen scenes."
+  },
+  {
+   "id": "dinov2",
+   "t": "DINOv2: Learning Robust Visual Features without Supervision",
+   "a": "Oquab et al.",
+   "y": 2023,
+   "v": "TMLR 2024",
+   "u": "https://arxiv.org/abs/2304.07193",
+   "ar": [
+    "jepa",
+    "geo3d"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Default frozen visual backbone for DINO-WM, AnyLoc and SALAD."
+  },
+  {
+   "id": "dust3r",
+   "t": "DUSt3R: Geometric 3D Vision Made Easy",
+   "a": "Wang et al.",
+   "y": 2024,
+   "v": "CVPR 2024",
+   "u": "https://arxiv.org/abs/2312.14132",
+   "ar": [
+    "geo3d"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Pairwise pointmap regression; start of feed-forward geometry."
+  },
+  {
+   "id": "mast3r_slam",
+   "t": "MASt3R-SLAM: Real-Time Dense SLAM with 3D Reconstruction Priors",
+   "a": "Murai, Dexheimer, Davison",
+   "y": 2025,
+   "v": "CVPR 2025",
+   "u": "https://arxiv.org/abs/2412.12392",
+   "ar": [
+    "geo3d",
+    "cvio"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "SLAM on top of a 3D foundation model.",
+   "rel": [
+    [
+     "dust3r",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "vggt",
+   "t": "VGGT: Visual Geometry Grounded Transformer",
+   "a": "Wang et al.",
+   "y": 2025,
+   "v": "CVPR 2025",
+   "u": "https://arxiv.org/abs/2503.11651",
+   "ar": [
+    "geo3d",
+    "probe"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "One transformer outputs cameras, depth and points for many views. A geometry-supervised encoder to compare against self-supervised JEPA features.",
+   "rel": [
+    [
+     "dust3r",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "vggt_slam2",
+   "t": "VGGT-SLAM 2.0: Real-time Dense Feed-forward Scene Reconstruction",
+   "a": "Maggio et al.",
+   "y": 2026,
+   "v": "arXiv 2601.19887",
+   "u": "https://arxiv.org/abs/2601.19887",
+   "ar": [
+    "geo3d",
+    "cvio"
+   ],
+   "tier": "background",
+   "st": "listed",
+   "why": "Real-time SLAM from VGGT; a feed-forward localization baseline.",
+   "rel": [
+    [
+     "vggt",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "multimae",
+   "t": "MultiMAE: Multi-modal Multi-task Masked Autoencoders",
+   "a": "Bachmann et al.",
+   "y": 2022,
+   "v": "ECCV 2022",
+   "u": "https://arxiv.org/abs/2204.01678",
+   "ar": [
+    "fusion"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Masked pretraining across RGB, depth and semantics; recipe for cross-modal token masking."
+  },
+  {
+   "id": "imagebind",
+   "t": "ImageBind: One Embedding Space To Bind Them All",
+   "a": "Girdhar et al.",
+   "y": 2023,
+   "v": "CVPR 2023",
+   "u": "https://arxiv.org/abs/2305.05665",
+   "ar": [
+    "fusion"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Aligns six modalities including depth and IMU in one space via images. Shows IMU can live in a shared embedding."
+  },
+  {
+   "id": "aquajepa",
+   "t": "AquaJEPA: Action-Conditioned Multimodal Predictive Representations for Underwater Robot Dynamics",
+   "a": "Gazzaev, Gavrilov, Muravyov",
+   "y": 2026,
+   "v": "arXiv 2607.29393",
+   "u": "https://arxiv.org/abs/2607.29393",
+   "ar": [
+    "fusion",
+    "lwm",
+    "lvio"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Multimodal action-conditioned JEPA (RGB, sonar, proprioception) with explicit sensor-validity masks, feeding a receding-horizon planner; evaluated under DVL dropout. The nearest architecture to 'encoder per modality + fuser + planner' outside aerial robots."
+  },
+  {
+   "id": "loquercio",
+   "t": "Learning High-Speed Flight in the Wild",
+   "a": "Loquercio et al.",
+   "y": 2021,
+   "v": "Science Robotics 2021",
+   "u": "https://arxiv.org/abs/2110.05113",
+   "ar": [
+    "quad"
+   ],
+   "tier": "key",
+   "st": "known",
+   "why": "Depth + VIO state to policy, trained in sim, zero-shot real; the reference for learned obstacle avoidance at speed."
+  },
+  {
+   "id": "swift",
+   "t": "Champion-Level Drone Racing Using Deep Reinforcement Learning",
+   "a": "Kaufmann et al.",
+   "y": 2023,
+   "v": "Nature 2023",
+   "u": "https://www.nature.com/articles/s41586-023-06419-4",
+   "ar": [
+    "quad",
+    "lvio"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Learned residual model on top of VIO for racing; shows where state estimation limits agile flight."
+  },
+  {
+   "id": "diffphys_flight",
+   "t": "Learning Vision-Based Agile Flight via Differentiable Physics",
+   "a": "Zhang et al.",
+   "y": 2025,
+   "v": "Nature Machine Intelligence 2025",
+   "u": "https://arxiv.org/abs/2407.10648",
+   "ar": [
+    "quad"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Depth-only swarm flight policies trained by differentiable simulation, without a map."
+  },
+  {
+   "id": "mad",
+   "t": "MAD: Mapping-Aware World Models for Agile Quadrotor Flight",
+   "a": "Zhang et al.",
+   "y": 2026,
+   "v": "arXiv 2606.04534",
+   "u": "https://arxiv.org/abs/2606.04534",
+   "ar": [
+    "quad",
+    "lwm",
+    "cogmap"
+   ],
+   "tier": "core",
+   "st": "checked",
+   "why": "Dreamer-style world model that reconstructs robocentric occupancy/visibility grids from RealSense D435i depth; 5 m/s real forest flight. Still uses VIO at deployment: a direct comparison point for removing it.",
+   "rel": [
+    [
+     "dreamerv3",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "flying_imag",
+   "t": "Flying on Imagination: DreamerV3-Style World Models under Environment Distribution Shift for Quadrotor Navigation",
+   "a": "Zanatta, Malczyk, Alexis",
+   "y": 2026,
+   "v": "arXiv 2606.05015",
+   "u": "https://arxiv.org/abs/2606.05015",
+   "ar": [
+    "quad",
+    "lwm"
+   ],
+   "tier": "key",
+   "st": "checked",
+   "why": "Depth-based quadrotor navigation with DreamerV3, flown for seconds on imagined state alone. Policy inputs still include estimated position and velocity from IMU + radar.",
+   "rel": [
+    [
+     "dreamerv3",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "diffdreamer",
+   "t": "DiffDreamer: Coupling World Models with Differentiable Simulation for Agile Quadrotor Control",
+   "a": "Li et al.",
+   "y": 2026,
+   "v": "arXiv 2610.31617",
+   "u": "https://arxiv.org/abs/2610.31617",
+   "ar": [
+    "quad",
+    "lwm"
+   ],
+   "tier": "background",
+   "st": "checked",
+   "why": "World model for external dynamics + differentiable sim for ego dynamics. Real flights use motion capture, not onboard estimation.",
+   "rel": [
+    [
+     "dreamerv3",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "gnm",
+   "t": "GNM: A General Navigation Model to Drive Any Robot",
+   "a": "Shah et al.",
+   "y": 2023,
+   "v": "ICRA 2023",
+   "u": "https://arxiv.org/abs/2210.03370",
+   "ar": [
+    "nav"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Cross-embodiment goal-image navigation; source of the GNM datasets."
+  },
+  {
+   "id": "vint",
+   "t": "ViNT: A Foundation Model for Visual Navigation",
+   "a": "Shah et al.",
+   "y": 2023,
+   "v": "CoRL 2023",
+   "u": "https://arxiv.org/abs/2306.14846",
+   "ar": [
+    "nav"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Transformer goal-image navigation with topological graphs.",
+   "rel": [
+    [
+     "gnm",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "nomad",
+   "t": "NoMaD: Goal Masked Diffusion Policies for Navigation and Exploration",
+   "a": "Sridhar, Shah, Glossop, Levine",
+   "y": 2024,
+   "v": "ICRA 2024",
+   "u": "https://arxiv.org/abs/2310.07896",
+   "ar": [
+    "nav"
+   ],
+   "tier": "background",
+   "st": "known",
+   "why": "Diffusion policy for goal-conditioned navigation and exploration; common baseline.",
+   "rel": [
+    [
+     "vint",
+     "builds on"
+    ]
+   ]
+  },
+  {
+   "id": "genesis",
+   "t": "Genesis: A Generative and Universal Physics Engine for Robotics and Beyond",
+   "a": "Genesis Authors",
+   "y": 2025,
+   "v": "GitHub",
+   "u": "https://github.com/Genesis-Embodied-AI/Genesis",
+   "ar": [
+    "sim"
+   ],
+   "tier": "key",
+   "st": "listed",
+   "why": "The simulator named for the first experiments (RGB + depth, simulated RealSense)."
+  },
+  {
+   "id": "skyjepa_code",
+   "t": "SkyJEPA code",
+   "a": "ARPL (Loianno lab)",
+   "y": 2026,
+   "v": "GitHub",
+   "u": "https://github.com/arplaboratory/SkyJEPA",
+   "ar": [
+    "sim",
+    "quad"
+   ],
+   "tier": "key",
+   "st": "checked",
+   "why": "Starting code base: encoder, predictor, prober, sampling-based controller.",
+   "rel": [
+    [
+     "skyjepa",
+     "implements"
+    ]
+   ]
+  }
+ ]
+}
