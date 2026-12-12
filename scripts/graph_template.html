@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implicit VIO knowledge graph</title>
+<meta name="claude:search" content="An interactive knowledge graph and reading list for research on implicit visual-inertial odometry in the representation space of JEPA world models. Areas, papers and open questions are drawn as a force-directed network you can filter, search and click for summaries. Below it sit the open research gaps and a full reading list grouped by area, like a literature map or annotated bibliography.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5b6170,#9aa1b0);--line:light-dark(#d9dce3,#2a303b);--car:light-dark(#c1121f,#ff5c66);--pru:light-dark(#0b4f8a,#6fb0ee);--soft:light-dark(#f4f6f9,#171b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;font-weight:600;margin:0 0 14px}
+h3{font-size:19px;margin:22px 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}
+a{color:var(--pru)}
+.lede{font-size:17px;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:14px;border-top:2px solid var(--ink);padding-top:10px}
+.figs div{font-size:14px;color:var(--mute)}.figs b{display:block;font-size:30px;color:var(--ink);font-weight:600;line-height:1.1}
+.figs .c b{color:var(--car)}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.plate{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
+#q{flex:1 1 200px}
+#gbox{position:relative;border:1px solid var(--line);border-radius:8px;height:min(72vh,680px);min-height:420px;overflow:hidden;background:var(--soft)}
+#g{width:100%;height:100%;display:block;touch-action:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+#side{border-top:2px solid var(--ink);padding-top:10px}
+#side h3{margin-top:0}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:0 4px 4px 0;color:var(--mute)}
+.tag.core{border-color:var(--car);color:var(--car)}
+#side ul{padding-left:18px;margin:6px 0}#side li{font-size:15px;margin-bottom:4px;cursor:pointer}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.gaps article{border-top:2px solid var(--car);padding-top:8px}
+.gaps h3{margin-top:0;font-size:17px}
+.gaps p{font-size:15px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:400}
+td.y{white-space:nowrap;color:var(--mute)}
+.why{color:var(--mute);font-size:14px;display:block;margin-top:2px}
+.st{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>No one has yet replaced VIO with a world model's own latent state</h1>
+<p class="lede">SkyJEPA's prober, SeeSE3 and J-LAW show metric state survives in self-supervised latents and can anchor localization, but none fuses RGB, depth and IMU into one predictive state that a planner flies on without VIO. This map covers the 13 areas around that gap.</p>
+<p class="meta">Implicit VIO knowledge graph · updated <span id="upd"></span> · source of truth: research/data/landscape.json in the project repo</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap plate">
+<div>
+<div class="ctl">
+<input id="q" type="search" placeholder="Search papers, authors, areas" aria-label="Search">
+<select id="area" aria-label="Area"><option value="">All areas</option></select>
+<button id="tcore" aria-pressed="false">Core only</button>
+<button id="reset">Reset view</button>
+</div>
+<div id="gbox"><svg id="g" role="img" aria-label="Knowledge graph of areas, papers and open questions"></svg></div>
+<div class="key"><span style="--c:var(--pru)">Area</span><span style="--c:var(--car)">Core paper</span><span style="--c:var(--ink)">Key paper</span><span style="--c:var(--mute)">Background</span><span style="--c:transparent;outline:2px solid var(--car);border-radius:2px">Open question</span></div>
+</div>
+<aside id="side" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+<h2>Five open questions the project can own</h2>
+<div class="gaps" id="gaps"></div>
+</div></section>
+
+<section class="band" id="reading"><div class="wrap">
+<h2>Reading list by area</h2>
+<p class="meta">Status: checked means the abstract was read when this list was built; listed means the title was confirmed but the abstract not yet read; known means an established paper whose details should be spot-checked before citing.</p>
+<nav class="scroll" id="toc"></nav>
+<div id="list"></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const D=__DATA__;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const A=Object.fromEntries(D.areas.map(a=>[a.id,a]));
+const P=Object.fromEntries(D.papers.map(p=>[p.id,p]));
+$('upd').textContent=D.meta.updated;
+const n=k=>D.papers.filter(p=>p.tier===k).length;
+$('figs').innerHTML=[[D.papers.length,'papers and resources'],[n('core'),'core reads','c'],[D.areas.length,'areas'],[D.gaps.length,'open questions','c'],[D.papers.filter(p=>p.y>=2026).length,'from 2026']].map(([v,l,c])=>`<div class="${c||''}"><b>${v}</b>${l}</div>`).join('');
+$('area').innerHTML+=D.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+
+/* graph data */
+const nodes=[{id:'_proj',kind:'proj',label:'This project'}]
+ .concat(D.areas.map(a=>({id:a.id,kind:'area',label:a.name})))
+ .concat(D.gaps.map(g=>({id:g.id,kind:'gap',label:g.name})))
+ .concat(D.papers.map(p=>({id:p.id,kind:'paper',tier:p.tier,label:p.t})));
+const links=[];
+D.areas.forEach(a=>links.push({source:'_proj',target:a.id,k:'pa'}));
+D.gaps.forEach(g=>{links.push({source:'_proj',target:g.id,k:'pg'});g.areas.forEach(a=>links.push({source:g.id,target:a,k:'ga'}))});
+D.papers.forEach(p=>{p.ar.forEach((a,i)=>links.push({source:p.id,target:a,k:i?'pa2':'par'}));(p.rel||[]).forEach(([t,r])=>links.push({source:p.id,target:t,k:'pp',r}))});
+const short=s=>{const m=s.match(/^([^:(]+?)(:|\s\(|$)/);let t=(m?m[1]:s);return t.length>26?t.slice(0,24)+'…':t};
+const col=d=>d.kind==='area'?'var(--pru)':d.kind==='proj'?'var(--car)':d.kind==='gap'?'var(--bg)':d.tier==='core'?'var(--car)':d.tier==='key'?'var(--ink)':'var(--mute)';
+const rad=d=>d.kind==='area'?13:d.kind==='proj'?16:d.kind==='gap'?9:d.tier==='core'?7:d.tier==='key'?5.5:4;
+
+const svg=d3.select('#g'),root=svg.append('g');
+const L=root.append('g').attr('stroke-linecap','round').selectAll('line').data(links).join('line')
+ .attr('stroke',d=>d.k==='pp'?'var(--ink)':d.k==='ga'||d.k==='pg'?'var(--car)':'var(--line)')
+ .attr('stroke-opacity',d=>d.k==='pp'?.45:d.k==='par'||d.k==='pa2'?.9:.7)
+ .attr('stroke-dasharray',d=>d.k==='ga'?'4 3':null).attr('stroke-width',d=>d.k==='pa'?1.5:1);
+const N=root.append('g').selectAll('g').data(nodes).join('g').attr('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.label);
+N.append(d=>document.createElementNS('http://www.w3.org/2000/svg',d.kind==='gap'?'rect':'circle'));
+N.select('circle').attr('r',rad).attr('fill',col).attr('stroke','var(--bg)').attr('stroke-width',1.5);
+N.select('rect').attr('width',14).attr('height',14).attr('x',-7).attr('y',-7).attr('transform','rotate(45)').attr('fill','var(--bg)').attr('stroke','var(--car)').attr('stroke-width',2.5);
+const T=N.append('text').text(d=>d.kind==='paper'?short(d.label):d.kind==='gap'?'Q: '+short(d.label):d.label)
+ .attr('x',d=>rad(d)+4).attr('y',4).attr('font-size',d=>d.kind==='area'||d.kind==='proj'?14:12).attr('font-weight',d=>d.kind==='paper'?400:600)
+ .attr('class',d=>d.kind==='paper'&&d.tier!=='core'?'lbl minor':'lbl').attr('fill',d=>d.kind==='gap'?'var(--car)':d.kind==='area'?'var(--pru)':'var(--ink)').attr('paint-order','stroke').attr('stroke','var(--soft)').attr('stroke-width',3).attr('pointer-events','none');
+
+const sim=d3.forceSimulation(nodes)
+ .force('link',d3.forceLink(links).id(d=>d.id).distance(d=>d.k==='pa'?230:d.k==='pg'?120:d.k==='par'?40:d.k==='pp'?70:110).strength(d=>d.k==='pa2'?.03:d.k==='pp'?.08:d.k==='ga'?.1:d.k==='par'?1:.7))
+ .force('charge',d3.forceManyBody().strength(d=>d.kind==='area'?-700:d.kind==='gap'?-300:-35))
+ .force('collide',d3.forceCollide(d=>rad(d)+5))
+ .force('center',d3.forceCenter(0,0));
+sim.on('tick',()=>{L.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);N.attr('transform',d=>`translate(${d.x},${d.y})`)});
+const zoom=d3.zoom().scaleExtent([.2,5]).on('zoom',e=>{root.attr('transform',e.transform);T.filter('.minor').attr('display',e.transform.k>1.15?null:'none')});
+svg.call(zoom);
+const fit=()=>{const b=$('gbox'),w=b.clientWidth,h=b.clientHeight;const xs=nodes.map(d=>d.x),ys=nodes.map(d=>d.y);const x0=Math.min(...xs)-20,x1=Math.max(...xs)+120,y0=Math.min(...ys)-20,y1=Math.max(...ys)+20;const k=Math.min(w/(x1-x0),h/(y1-y0),1.6);svg.call(zoom.transform,d3.zoomIdentity.translate(w/2-k*(x0+x1)/2,h/2-k*(y0+y1)/2).scale(k))};
+sim.stop();for(let i=0;i<400;i++)sim.tick();sim.on('tick')();const ro=new ResizeObserver(fit);ro.observe($('gbox'));
+N.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+
+/* filters */
+let core=false;
+const match=d=>{const q=$('q').value.trim().toLowerCase(),ar=$('area').value;
+ if(d.kind!=='paper')return ar?(d.id===ar||(d.kind==='gap'&&D.gaps.find(g=>g.id===d.id).areas.includes(ar))||d.kind==='proj'):true;
+ const p=P[d.id];if(core&&p.tier!=='core')return false;if(ar&&!p.ar.includes(ar))return false;
+ return !q||(p.t+' '+p.a+' '+p.v+' '+p.why).toLowerCase().includes(q)};
+const apply=()=>{const ok=new Set(nodes.filter(match).map(d=>d.id));
+ N.attr('opacity',d=>ok.has(d.id)?1:.08);L.attr('opacity',d=>ok.has(d.source.id)&&ok.has(d.target.id)?1:.04)};
+$('q').addEventListener('input',apply);$('area').addEventListener('change',apply);
+$('tcore').addEventListener('click',e=>{core=!core;e.currentTarget.setAttribute('aria-pressed',core);apply()});
+$('reset').addEventListener('click',()=>{$('q').value='';$('area').value='';core=false;$('tcore').setAttribute('aria-pressed','false');apply();show('_proj');fit()});
+
+/* side panel */
+const nbrs=id=>links.filter(l=>l.source.id===id||l.target.id===id).map(l=>({o:l.source.id===id?l.target:l.source,l}));
+const li=(o,extra='')=>`<li data-id="${esc(o.id)}">${esc(o.kind==='paper'?P[o.id].t:o.label)}${extra}</li>`;
+function show(id){
+ const d=nodes.find(x=>x.id===id);if(!d)return;let h='';
+ N.select('circle,rect').attr('stroke-width',x=>x.id===id?4:x.kind==='gap'?2.5:1.5).attr('stroke',x=>x.id===id?'var(--pru)':x.kind==='gap'?'var(--car)':'var(--bg)');
+ if(d.kind==='paper'){const p=P[id];
+  h=`<h3>${esc(p.t)}</h3><p class="meta">${esc(p.a)} · ${esc(p.y)} · ${esc(p.v)}</p><p><span class="tag ${p.tier}">${p.tier}</span><span class="tag">${p.st}</span>${p.ar.map(a=>`<span class="tag">${esc(A[a].name)}</span>`).join('')}</p><p>${esc(p.why)}</p>${p.u?`<p><a href="${esc(p.u)}" target="_blank" rel="noopener">Open paper</a></p>`:''}`;
+  const r=nbrs(id).filter(x=>x.l.k==='pp');
+  if(r.length)h+=`<p class="meta">Connections</p><ul>${r.map(x=>li(x.o,` <span class="st">(${x.l.source.id===id?esc(x.l.r):'is '+esc(x.l.r)+' by'})</span>`)).join('')}</ul>`;
+ }else if(d.kind==='area'){const a=A[id],ps=D.papers.filter(p=>p.ar.includes(id)).sort((x,y)=>'ckb'.indexOf(x.tier[0])-'ckb'.indexOf(y.tier[0])||y.y-x.y);
+  h=`<h3>${esc(a.name)}</h3><p>${esc(a.blurb)}</p><p class="meta">${ps.length} papers</p><ul>${ps.map(p=>li({id:p.id,kind:'paper'},` <span class="st">${p.y}${p.tier==='core'?' · core':''}</span>`)).join('')}</ul>`;
+ }else if(d.kind==='gap'){const g=D.gaps.find(x=>x.id===id);
+  h=`<h3>${esc(g.name)}</h3><p>${esc(g.note)}</p><p class="meta">Touches</p><ul>${g.areas.map(a=>li({id:a,kind:'area',label:A[a].name})).join('')}</ul>`;
+ }else{h=`<h3>Implicit VIO in representation space</h3><p>Continuation of SkyJEPA and AvoidJEPA: one encoder per modality (RGB, depth, IMU), a fuser that acts as an implicit state estimator, a JEPA predictor, and an MPC/MPPI planner in metric space. First experiment: localization plus prediction in a known GenesisSim environment with a simulated RealSense.</p><p>Click any node. Drag to move, scroll or pinch to zoom.</p><p class="meta">Core reads</p><ul>${D.papers.filter(p=>p.tier==='core').map(p=>li({id:p.id,kind:'paper'})).join('')}</ul>`}
+ $('side').innerHTML=h;
+ $('side').querySelectorAll('li[data-id]').forEach(e=>e.addEventListener('click',()=>show(e.dataset.id)));
+}
+N.on('mouseenter',function(e,d){d3.select(this).select('.minor').attr('display',null)}).on('mouseleave',function(e,d){if(d3.zoomTransform(svg.node()).k<=1.15)d3.select(this).select('.minor').attr('display','none')});
+N.on('click',(e,d)=>show(d.id)).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(d.id)}});
+show('_proj');
+
+/* gaps and list */
+$('gaps').innerHTML=D.gaps.map(g=>`<article><h3>${esc(g.name)}</h3><p>${esc(g.note)}</p></article>`).join('');
+$('toc').innerHTML=D.areas.map(a=>`<a href="#a-${a.id}">${esc(a.name)}</a>`).join('');
+const ord={core:0,key:1,background:2};
+$('list').innerHTML=D.areas.map(a=>{const ps=D.papers.filter(p=>p.ar[0]===a.id).sort((x,y)=>ord[x.tier]-ord[y.tier]||y.y-x.y);
+ return `<h3 id="a-${a.id}">${esc(a.name)}</h3><p class="meta">${esc(a.blurb)}</p><div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Year</th><th>Venue</th><th>Tier</th><th>Status</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a>`:esc(p.t)}<span class="why">${esc(p.a)}. ${esc(p.why)}</span></td><td class="y">${p.y}</td><td class="st">${esc(p.v)}</td><td>${p.tier==='core'?'<b style="color:var(--car)">core</b>':p.tier}</td><td class="st">${p.st}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+}
+</script>
+</body>
+</html>
