@@ -10,4 +10,4 @@ Notes and literature map for the project.
 | [landscape.json](landscape.json) | Source data for the list and graph: papers, areas, open questions |
 | [site/](site/) | Offline pages; open `site/index.html` in a browser |
 
-Paper PDFs are not committed. Run `site/get_papers.command` (macOS/Linux) or `site/get_papers.bat` (Windows) to download them into `site/papers/`.
+Paper PDFs are in `site/papers/`, named by the ids in `site/papers/papers.tsv`. To fetch any that are missing, run `site/get_papers.command` (macOS/Linux) or `site/get_papers.bat` (Windows).
